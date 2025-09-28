@@ -1,0 +1,118 @@
+﻿<Window x:Class="BudgetPlanner.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="clr-namespace:BudgetPlanner.ViewModels"
+        mc:Ignorable="d"
+        Title="Budget Planner" Height="600" Width="950" MinWidth="800" MinHeight="500"
+        Background="#FF25B3A9" SizeToContent="Manual">
+
+    <Window.DataContext>
+        <vm:MainViewModel/>
+    </Window.DataContext>
+
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <!-- Neue Transaktion -->
+            <RowDefinition Height="Auto"/>
+            <!-- Filter -->
+            <RowDefinition Height="*"/>
+            <!-- Tabelle -->
+            <RowDefinition Height="Auto"/>
+            <!-- Monatsübersicht -->
+        </Grid.RowDefinitions>
+
+        <!-- Eingabe-Bereich -->
+        <GroupBox Header="Neue Transaktion" Grid.Row="0" Margin="0,0,0,10">
+            <Grid Margin="10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" Orientation="Horizontal" HorizontalAlignment="Left">
+                    <Label Content="Datum:" VerticalAlignment="Center"/>
+                    <DatePicker SelectedDate="{Binding NewTransaction.Date}" Width="120" Margin="5,0"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Left">
+                    <Label Content="Kategorie:" VerticalAlignment="Center"/>
+                    <TextBox Text="{Binding NewTransaction.Category}" Width="120" Margin="5,0"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Left">
+                    <Label Content="Betrag:" VerticalAlignment="Center"/>
+                    <TextBox Text="{Binding NewTransaction.Amount}" Width="100" Margin="5,0"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="3" Orientation="Horizontal" HorizontalAlignment="Left">
+                    <Label Content="Notiz:" VerticalAlignment="Center"/>
+                    <TextBox Text="{Binding NewTransaction.Note}" Width="200" Margin="5,0"/>
+                </StackPanel>
+
+                <CheckBox Grid.Column="4" Content="Einnahme" IsChecked="{Binding NewTransaction.IsIncome}" VerticalAlignment="Center" Margin="10,0"/>
+                <Button Grid.Column="5" Content="Hinzufügen" Command="{Binding AddTransactionCommand}" Margin="10,0"/>
+            </Grid>
+        </GroupBox>
+
+        <!-- Filter -->
+        <GroupBox Header="Filter" Grid.Row="1" Margin="0,0,0,10">
+            <StackPanel Orientation="Horizontal" Margin="10">
+                <Label Content="Kategorie:" VerticalAlignment="Center"/>
+                <TextBox Width="150" Text="{Binding FilterCategory, UpdateSourceTrigger=PropertyChanged}" Margin="5,0"/>
+
+                <Label Content="Monat:" VerticalAlignment="Center" Margin="20,0,0,0"/>
+                <ComboBox Width="120" SelectedValue="{Binding SelectedMonth}" SelectedValuePath="Tag" Margin="5,0">
+                    <ComboBoxItem Content="Alle" Tag="0"/>
+                    <ComboBoxItem Content="Januar" Tag="1"/>
+                    <ComboBoxItem Content="Februar" Tag="2"/>
+                    <ComboBoxItem Content="März" Tag="3"/>
+                    <ComboBoxItem Content="April" Tag="4"/>
+                    <ComboBoxItem Content="Mai" Tag="5"/>
+                    <ComboBoxItem Content="Juni" Tag="6"/>
+                    <ComboBoxItem Content="Juli" Tag="7"/>
+                    <ComboBoxItem Content="August" Tag="8"/>
+                    <ComboBoxItem Content="September" Tag="9"/>
+                    <ComboBoxItem Content="Oktober" Tag="10"/>
+                    <ComboBoxItem Content="November" Tag="11"/>
+                    <ComboBoxItem Content="Dezember" Tag="12"/>
+                </ComboBox>
+            </StackPanel>
+        </GroupBox>
+
+        <!-- Tabelle -->
+        <DataGrid Grid.Row="2" ItemsSource="{Binding Transactions}" AutoGenerateColumns="False"
+                  SelectedItem="{Binding SelectedTransaction}" Margin="0,0,0,10" IsReadOnly="True"
+                  HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Datum" Binding="{Binding Date, StringFormat=d}" Width="*"/>
+                <DataGridTextColumn Header="Kategorie" Binding="{Binding Category}" Width="*"/>
+                <DataGridTextColumn Header="Betrag" Binding="{Binding Amount}" Width="*"/>
+                <DataGridTextColumn Header="Notiz" Binding="{Binding Note}" Width="2*"/>
+                <DataGridCheckBoxColumn Header="Einnahme" Binding="{Binding IsIncome}" Width="*"/>
+                <DataGridTemplateColumn Header="Löschen" Width="Auto">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <Button Content="X" Command="{Binding DataContext.DeleteTransactionCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" Width="40"/>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <!-- Monatsübersicht -->
+        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+            <TextBlock Text="Einnahmen: " FontWeight="Bold"/>
+            <TextBlock Text="{Binding MonthlyIncome}" Margin="5,0"/>
+            <TextBlock Text=" | " Margin="10,0"/>
+            <TextBlock Text="Ausgaben: " FontWeight="Bold"/>
+            <TextBlock Text="{Binding MonthlyExpenses}" Margin="5,0"/>
+        </StackPanel>
+    </Grid>
+</Window>
